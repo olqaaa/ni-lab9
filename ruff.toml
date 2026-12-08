@@ -1,3 +1,4 @@
+line-length = 100
 [lint]
 select = ["ALL"]
 ignore = [
@@ -8,4 +9,7 @@ ignore = [
     "S311",    # standardowy modul random
     "COM812",  # konflikt z formaterem
     "PLR2004", # magiczne liczby w warunkach
+    "S101",
+    "FBT",
+    "DTZ007",
 ]

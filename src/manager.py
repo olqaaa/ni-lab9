@@ -2,19 +2,18 @@
 Manager class for handling apartment management operations.
 """
 
-from typing import List
 from datetime import datetime
 
 from src.models import (
     Apartment,
+    ApartmentEvent,
+    ApartmentSettlement,
     Bill,
     Parameters,
     Tenant,
-    ApartmentEvent,
     TenantBlacklistEntry,
     TenantSettlement,
     Transfer,
-    ApartmentSettlement,
 )
 
 
@@ -54,10 +53,11 @@ class Manager:
 
     def generate_apartment_events_report(
         self, apartment_key: str, only_unsolved: bool = True
-    ) -> List[ApartmentEvent]:
+    ) -> list[ApartmentEvent]:
         """Generate a report of apartment events for a given apartment key."""
         if apartment_key not in self.apartments:
-            raise ValueError("Apartment key does not exist")
+            msg = "Apartment key does not exist"
+            raise ValueError(msg)
         return [
             event
             for event in self.apartment_events
@@ -67,21 +67,19 @@ class Manager:
 
     def check_tenants_apartment_keys(self) -> bool:
         """Check if all tenants have valid apartment keys that exist in the apartments data."""
-        for tenant in self.tenants.values():
-            if tenant.apartment not in self.apartments:
-                return False
-        return True
+        return all(tenant.apartment in self.apartments for tenant in self.tenants.values())
 
     def get_apartment(self, apartment_key: str) -> Apartment | None:
         """Get an apartment by its key."""
         return self.apartments.get(apartment_key, None)
 
     def get_apartment_costs(
-        self, apartment_key: str, year: int = None, month: int = None
+        self, apartment_key: str, year: int | None = None, month: int | None = None
     ) -> float | None:
         """Calculate the total costs for a given apartment, optionally filtered by year/month."""
         if month is not None and (month < 1 or month > 12):
-            raise ValueError("Month must be between 1 and 12")
+            msg = "Month must be between 1 and 12"
+            raise ValueError(msg)
         if apartment_key not in self.apartments:
             return None
         total_cost = 0.0
@@ -99,7 +97,8 @@ class Manager:
     ) -> ApartmentSettlement | None:
         """Get the apartment settlement for a given apartment key, year, and month."""
         if month < 1 or month > 12:
-            raise ValueError("Month must be between 1 and 12")
+            msg = "Month must be between 1 and 12"
+            raise ValueError(msg)
         if apartment_key not in self.apartments:
             return None
         total_cost = self.get_apartment_costs(apartment_key, year, month)
@@ -116,10 +115,11 @@ class Manager:
 
     def create_tenants_settlements(
         self, apartment_settlement: ApartmentSettlement
-    ) -> List[TenantSettlement] | None:
+    ) -> list[TenantSettlement] | None:
         """Create tenant settlements based on the apartment settlement."""
         if apartment_settlement.month < 1 or apartment_settlement.month > 12:
-            raise ValueError("Month must be between 1 and 12")
+            msg = "Month must be between 1 and 12"
+            raise ValueError(msg)
         if apartment_settlement.apartment not in self.apartments:
             return None
         tenants_in_apartment = [
@@ -142,10 +142,11 @@ class Manager:
             for tenant in tenants_in_apartment
         ]
 
-    def get_debtors(self, apartment_key: str, year: int, month: int) -> List[str]:
+    def get_debtors(self, apartment_key: str, year: int, month: int) -> list[str]:
         """Get a list of tenant names (debtors) for a given apartment key, year, and month."""
         if month < 1 or month > 12:
-            raise ValueError("Month must be between 1 and 12")
+            msg = "Month must be between 1 and 12"
+            raise ValueError(msg)
         output = []
         settlement = self.get_settlement(apartment_key, year, month)
         tenant_settlements = self.create_tenants_settlements(settlement)
@@ -181,7 +182,7 @@ class Manager:
         """Check if the total deposits from tenants cover the total due amounts."""
         total_deposits = 0.0
         total_due = 0.0
-        for _, tenant in self.tenants.items():
+        for tenant in self.tenants.values():
             total_deposits += sum(
                 transfer.amount_pln
                 for transfer in self.transfers
@@ -207,9 +208,11 @@ class Manager:
     def has_any_bills(self, apartment_key: str, year: int, month: int) -> bool:
         """Check if there are any bills for a given apartment key, year, and month."""
         if month < 1 or month > 12:
-            raise ValueError("Month must be between 1 and 12")
+            msg = "Month must be between 1 and 12"
+            raise ValueError(msg)
         if apartment_key not in self.apartments:
-            raise ValueError("Apartment key does not exist")
+            msg = "Apartment key does not exist"
+            raise ValueError(msg)
         return any(
             bill
             for bill in self.bills
