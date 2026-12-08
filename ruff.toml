@@ -1,0 +1,11 @@
+[lint]
+select = ["ALL"]
+ignore = [
+    "CPY001",  # brak naglowka copyright na gorze pliku
+    "D",       # brak docstringow w pliku demo
+    "ANN",     # brak adnotacji typow
+    "T201",    # uzycie print() w pliku demo
+    "S311",    # standardowy modul random
+    "COM812",  # konflikt z formaterem
+    "PLR2004", # magiczne liczby w warunkach
+]
